@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>💖 Sürpriz 💖</title>
+
+<style>
+@font-face {
+  font-family: "Arap";
+  src: url("ALHAMBRA.ttf") format("truetype");
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: url("arka.jpg") center/cover no-repeat;
+  background-size: 120%;
+  animation: bg 10s infinite alternate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Arap", sans-serif;
+  word-spacing:6px;
+  overflow: hidden;
+  transition: 0.5s;
+}
+
+@keyframes bg {
+  from { background-position: left; }
+  to { background-position: right; }
+}
+
+#kutu {
+  background: rgba(255,255,255,0.85);
+  padding: 30px;
+  width: 320px;
+  border-radius: 25px;
+  text-align: center;
+  transition: 0.5s;
+}
+
+#soru {
+  font-size: 22px;
+  margin-bottom: 25px;
+  min-height: 50px;
+}
+
+button {
+  font-size: 18px;
+  padding: 12px 26px;
+  border-radius: 30px;
+  border: none;
+  cursor: pointer;
+}
+
+#evet { background: pink; }
+
+#hayir {
+  background: #7b4a2e;
+  color: white;
+  position: absolute;
+}
+
+/* efektler */
+.kalp {
+  position: absolute;
+  font-size: 24px;
+  animation: yukari 2s linear forwards;
+}
+
+.foto {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  animation: yukari 2.5s linear forwards;
+}
+
+@keyframes yukari {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-250px); opacity: 0; }
+}
+
+/* flash */
+.flash {
+  animation: flash 0.3s;
+}
+
+@keyframes flash {
+  0% { background: white; }
+  100% { background: transparent; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="kutu">
+  <div id="soru"></div>
+  <button id="evet">Evet 💖</button>
+  <button id="hayir">Hayır 🙄</button>
+</div>
+
+<audio id="muzik" src="muzik.mp3"></audio>
+
+<script>
+const isim = "AVANOSUN ALLAHİ HZ MUSA";
+
+const sorular = [
+  "Beni seviyor musun?",
+  "Gerçekten mi?",
+  "Emin misin",
+  "Benimle vakit geçirmeyi seviyor musun?",
+  "Doğru mu söylüyorsun?",
+  "Beni düşündüğünde mutlu oluyor musun?",
+  "De kuran?",
+  "Ben senin için özel miyim?",
+  "Benimle geleceği hayal eder misin?",
+  "SANA MANTI YAPİYİM Mİ?",
+  " MUSAAAAAA EVLENEK MI? 💍"
+];
+
+let index = 0;
+let kac = 0;
+let muzikBasladi = false;
+
+const soru = document.getElementById("soru");
+const evet = document.getElementById("evet");
+const hayir = document.getElementById("hayir");
+const muzik = document.getElementById("muzik");
+
+function yaz(text) {
+  let i = 0;
+  soru.innerText = "";
+
+  let interval = setInterval(() => {
+    i++;
+    soru.innerText = text.slice(0, i);
+    if (i >= text.length) clearInterval(interval);
+  }, 40);
+}
+
+/* kalp + foto */
+function efekt() {
+  for (let i = 0; i < (index + 1) * 4; i++) {
+
+    let k = document.createElement("div");
+    k.className = "kalp";
+    k.innerText = "💖";
+    k.style.left = Math.random() * 100 + "%";
+    k.style.top = "70%";
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 2000);
+
+    let f = document.createElement("img");
+    f.src = "foto.png";
+    f.className = "foto";
+    f.style.left = Math.random() * 100 + "%";
+    f.style.top = "75%";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 2500);
+  }
+}
+
+/* müzik fade */
+function muzikBaslat() {
+  if (muzikBasladi) return;
+  muzikBasladi = true;
+
+  muzik.volume = 0;
+  muzik.play();
+
+  let v = 0;
+  let fade = setInterval(()=>{
+    v += 0.05;
+    muzik.volume = v;
+    if (v >= 1) clearInterval(fade);
+  },100);
+}
+
+function sonraki() {
+  index++;
+  kac = 0;
+
+  document.body.style.background =
+    "hsl(" + Math.random()*360 + ", 60%, 80%)";
+
+  if (index < sorular.length) {
+    yaz(sorular[index]);
+  } else {
+    yaz("💖 SENİ ÇOK SEVİYORUM " + isim + " 💖");
+    evet.style.display = "none";
+    hayir.style.display = "none";
+    document.getElementById("kutu").style.transform = "scale(1.3)";
+  }
+}
+
+evet.onclick = () => {
+  efekt();
+  muzikBaslat();
+
+  document.body.classList.add("flash");
+  setTimeout(()=>document.body.classList.remove("flash"),300);
+
+  if (navigator.vibrate) navigator.vibrate(200);
+
+  sonraki();
+};
+
+hayir.onmouseover = () => {
+  if (kac < 3) {
+    hayir.style.left = Math.random() * 220 + "px";
+    hayir.style.top  = Math.random() * 140 + "px";
+    hayir.style.transform = "rotate(" + Math.random()*360 + "deg)";
+    hayir.innerText = "Yakalayamazsın 😜";
+    kac++;
+  }
+};
+
+hayir.onclick = () => {
+  sonraki();
+};
+
+/* ilk yazı */
+yaz(sorular[0]);
+</script>
+
+</body>
+</html>
